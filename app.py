@@ -1,75 +1,63 @@
 import streamlit as st
+import requests
 
 st.set_page_config(
-    page_title="UFC Shorts Studio",
+    page_title="UFC Shorts AI Studio",
     page_icon="🥊",
     layout="centered"
 )
 
-st.title("🥊 UFC Shorts Studio")
-st.caption("Create your next UFC YouTube Short")
+st.title("🥊 UFC SHORTS AI STUDIO")
+st.caption("Find fights and prepare your next YouTube Short")
 
-st.subheader("1. Fight information")
-
-fighter1 = st.text_input("First fighter")
-fighter2 = st.text_input("Second fighter")
-winner = st.text_input("Winner")
-
-st.subheader("2. Video source")
-
-url = st.text_input("Official or licensed video URL")
-
-st.subheader("3. Your selected moments")
-
-moments = [
-    "Face-off",
-    "Fighter 1 walkout",
-    "Fighter 2 walkout",
-    "Best fight moment 1",
-    "Best fight moment 2",
-    "Best fight moment 3",
-    "Winner announcement"
-]
-
-for moment in moments:
-    st.text_input(moment, key=moment)
-
-st.subheader("4. Short settings")
-
-duration = st.slider("Video duration", 20, 60, 45)
-
-st.selectbox(
-    "Language",
-    ["English"]
+fight = st.text_input(
+    "Enter UFC fight",
+    placeholder="Alex Pereira vs Jiri Prochazka"
 )
 
-st.selectbox(
-    "Audio",
-    ["Original fight audio"]
-)
+if st.button("SEARCH UFC VIDEOS", use_container_width=True):
+    if not fight.strip():
+        st.warning("Enter a fight first.")
+    else:
+        query = fight + " UFC official face off walkout highlights"
+        url = "https://www.youtube.com/results"
+        st.session_state["query"] = query
+        st.session_state["search_url"] = (
+            "https://www.youtube.com/results?search_query="
+            + requests.utils.quote(query)
+        )
 
-st.selectbox(
-    "Format",
-    ["1080 × 1920 (YouTube Shorts)"]
-)
-
-if st.button("GENERATE EDITING PLAN"):
-    st.subheader("Your editing plan")
-
-    st.write(f"Fight: {fighter1} vs {fighter2}")
-    st.write(f"Winner: {winner}")
-    st.write(f"Target duration: {duration} seconds")
-
-    st.write("### Suggested video structure")
-
-    for moment in moments:
-        value = st.session_state.get(moment, "")
-        if value:
-            st.write(f"**{moment}:** {value}")
-
-    st.success("Editing plan created!")
-    st.info(
-        "Use official or licensed footage. "
-        "This version creates an editing plan, "
-        "not a finished video."
+if "search_url" in st.session_state:
+    st.success("Search prepared!")
+    st.link_button(
+        "OPEN UFC VIDEO RESULTS",
+        st.session_state["search_url"],
+        use_container_width=True
     )
+
+st.divider()
+
+st.subheader("🎬 SHORT SETTINGS")
+
+duration = st.select_slider(
+    "Video duration",
+    options=[30, 35, 40, 45, 50, 55, 60],
+    value=45
+)
+
+st.write("Video structure:")
+st.write("1. Face-off")
+st.write("2. Fighter walkouts")
+st.write("3. Best fight moments")
+st.write("4. Winner announcement")
+
+st.write("Format: 1080 × 1920")
+st.write("Captions: English")
+st.write("Audio: Original fight audio")
+st.write("AI voice: OFF")
+
+st.info(
+    "This version searches for video sources. "
+    "Use only footage you own or are authorized to edit. "
+    "It does not yet render a finished MP4."
+)
